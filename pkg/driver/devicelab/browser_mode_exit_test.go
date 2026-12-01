@@ -56,6 +56,42 @@ func TestTapOn_BrowserGone_KeepsStepTimeout(t *testing.T) {
 	}
 }
 
+// failingForwarder refuses every forward, so a CDP connect never succeeds.
+type failingForwarder struct{}
+
+func (failingForwarder) ForwardToAbstractSocket(string, string) error {
+	return errors.New("no forward")
+}
+func (failingForwarder) ForwardTCPToAbstractSocket(int, string) error {
+	return errors.New("no forward")
+}
+func (failingForwarder) RemoveSocketForward(string) error { return nil }
+func (failingForwarder) RemoveTCPForward(int) error       { return nil }
+func (failingForwarder) CDPSocketPath() string            { return "/tmp/none.sock" }
+
+func TestTapOn_BrowserStillOpen_StaysOnCDP(t *testing.T) {
+	client := &scriptedClient{trackingClient: newTrackingClient()}
+	client.findAndClickReturn = uiautomator2.NewCachedElement(
+		"elem", "Buy", uiautomator2.ElementRect{X: 10, Y: 20, Width: 100, Height: 50},
+	)
+	d := browserLeftDriver(client)
+	d.webView = newWebViewManager(failingForwarder{})
+	d.SetCDPStateFunc(func() *core.CDPInfo {
+		return &core.CDPInfo{Available: true, Socket: "chrome_devtools_remote"}
+	})
+
+	res := d.tapOn(&flow.TapOnStep{Selector: flow.Selector{Text: "Buy"}, BaseStep: flow.BaseStep{TimeoutMs: 500}})
+	if res.Success {
+		t.Fatal("tap should fail: the browser is open but CDP never connects")
+	}
+	if !d.isBrowserMode() {
+		t.Error("left browser mode while the browser socket is still there")
+	}
+	if client.findAndClickCalls != 0 {
+		t.Errorf("tapped in the app %d times while the browser is open", client.findAndClickCalls)
+	}
+}
+
 func TestInputText_Selector_BrowserGone_TypesInApp(t *testing.T) {
 	client := &scriptedClient{trackingClient: newTrackingClient()}
 	var typed string
