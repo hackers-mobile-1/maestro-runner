@@ -652,6 +652,12 @@ func (d *Driver) resolveGesturePoint(sel flow.Selector, optional bool, stepTimeo
 
 func (d *Driver) doubleTapOn(step *flow.DoubleTapOnStep) *core.CommandResult {
 	afterLaunch := d.takeLaunchWait()
+	// A bare point has no target to watch, so it waits here for the app to
+	// come up and the screen to stay still, whatever path the point takes.
+	if afterLaunch && step.Selector.IsEmpty() && step.Selector.Point != "" {
+		d.waitLaunchedScreen()
+		afterLaunch = false
+	}
 
 	// A bare point has no element to be relative to: it is a place on the
 	// screen, as it is for tapOn, so it returns before the keyboard check.
@@ -697,6 +703,12 @@ func (d *Driver) doubleTapOn(step *flow.DoubleTapOnStep) *core.CommandResult {
 
 func (d *Driver) longPressOn(step *flow.LongPressOnStep) *core.CommandResult {
 	afterLaunch := d.takeLaunchWait()
+	// A bare point has no target to watch, so it waits here for the app to
+	// come up and the screen to stay still, whatever path the point takes.
+	if afterLaunch && step.Selector.IsEmpty() && step.Selector.Point != "" {
+		d.waitLaunchedScreen()
+		afterLaunch = false
+	}
 
 	// A bare point has no element to be relative to: it is a place on the
 	// screen, as it is for tapOn, so it returns before the keyboard check.
