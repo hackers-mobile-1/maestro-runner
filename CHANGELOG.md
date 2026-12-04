@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+**DeviceLab Android: `leftOf` and `rightOf` pick the nearest element, not the one with the smallest horizontal gap.** They ranked matches by the gap along x alone, so a control in another row that started nearer won over the one beside the anchor: `{rightOf: "Sound"}` on a dialog's first row tapped the navigation bar's Home button instead of the switch in the label's row. They now rank by the distance between centres, as Maestro and the iOS driver do. `below` and `above` are unchanged.
+
 **`appId: ${X}` can use an `X` from the flow's own `env:`.** The appId was expanded before the flow's `env:` was applied, so it read "undefined"; only `-e` worked.
 
 **Android: adb calls time out instead of hanging the run.** A call to adb that never answered (a device dropping off USB, a stuck `adbd`) hung the whole run. Calls now stop after 60 s with an error naming the adb command; installs, push and pull get 10 minutes.
