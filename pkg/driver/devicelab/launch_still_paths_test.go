@@ -208,6 +208,12 @@ func TestFirstTapAfterLaunch_BarePointWaitsForAppAndStillScreen(t *testing.T) {
 		"tapOnPoint": func(d *Driver) *core.CommandResult {
 			return d.tapOnPoint(&flow.TapOnPointStep{Point: "50%,50%"})
 		},
+		"doubleTapOn point": func(d *Driver) *core.CommandResult {
+			return d.doubleTapOn(&flow.DoubleTapOnStep{Selector: flow.Selector{Point: "50%,50%"}})
+		},
+		"longPressOn point": func(d *Driver) *core.CommandResult {
+			return d.longPressOn(&flow.LongPressOnStep{Selector: flow.Selector{Point: "50%,50%"}})
+		},
 	}
 	for name, tap := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -226,8 +232,9 @@ func TestFirstTapAfterLaunch_BarePointWaitsForAppAndStillScreen(t *testing.T) {
 			if len(c.settles) == 0 || c.settles[len(c.settles)-1] != want {
 				t.Errorf("settles %v, want the last one to wait for %v (cap, window)", c.settles, want)
 			}
-			if len(c.clicks) != 1 || c.clicks[0] != [2]int{540, 1200} {
-				t.Errorf("tapped %v, want once at (540,1200)", c.clicks)
+			taps := append(append(append([][2]int{}, c.clicks...), c.doubles...), c.longs...)
+			if len(taps) != 1 || taps[0] != [2]int{540, 1200} {
+				t.Errorf("tapped %v, want once at (540,1200)", taps)
 			}
 
 			// The next one does not wait.

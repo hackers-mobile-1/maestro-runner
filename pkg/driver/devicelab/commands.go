@@ -661,6 +661,9 @@ func (d *Driver) doubleTapOn(step *flow.DoubleTapOnStep) *core.CommandResult {
 	// A bare point has no element to be relative to: it is a place on the
 	// screen, as it is for tapOn.
 	if step.Selector.IsEmpty() && step.Selector.Point != "" {
+		if afterLaunch {
+			d.waitLaunchedScreen()
+		}
 		x, y, _, err := d.resolveGesturePoint(step.Selector, step.IsOptional(), step.TimeoutMs)
 		if err != nil {
 			return errorResult(err, fmt.Sprintf("Invalid point coordinates: %v", err))
@@ -705,6 +708,9 @@ func (d *Driver) longPressOn(step *flow.LongPressOnStep) *core.CommandResult {
 	// A bare point has no element to be relative to: it is a place on the
 	// screen, as it is for tapOn.
 	if step.Selector.IsEmpty() && step.Selector.Point != "" {
+		if afterLaunch {
+			d.waitLaunchedScreen()
+		}
 		x, y, _, err := d.resolveGesturePoint(step.Selector, step.IsOptional(), step.TimeoutMs)
 		if err != nil {
 			return errorResult(err, fmt.Sprintf("Invalid point coordinates: %v", err))
